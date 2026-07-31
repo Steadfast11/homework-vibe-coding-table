@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Склад — WEPRO</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ==================== БОКОВОЕ МЕНЮ ==================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand__mark">W</span>
+      <span class="brand__text">
+        <span class="brand__name">WEPRO</span>
+        <span class="brand__co">Гагарсар Николасса</span>
+      </span>
+    </div>
+
+    <nav class="nav" aria-label="Разделы админки">
+      <div class="nav__section">Закупки</div>
+      <button class="nav__item is-active" data-view="stock">
+        <span class="nav__icon">📦</span><span>Склад</span>
+        <span class="nav__badge" id="navStockCount">0</span>
+      </button>
+      <button class="nav__item" data-view="purchase">
+        <span class="nav__icon">🧾</span><span>Закупки</span>
+        <span class="nav__badge nav__badge--soft" id="navPurchaseCount">0</span>
+      </button>
+      <button class="nav__item" data-view="suppliers">
+        <span class="nav__icon">🚚</span><span>Поставщики</span>
+      </button>
+
+      <div class="nav__section">Аналитика</div>
+      <button class="nav__item" data-view="analytics">
+        <span class="nav__icon">📊</span><span>Аналитика</span>
+      </button>
+      <button class="nav__item" data-view="history">
+        <span class="nav__icon">🕘</span><span>История</span>
+        <span class="nav__badge nav__badge--soft" id="navHistoryCount">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar__foot">
+      <div class="mini-card">
+        <span class="mini-card__title">📋 Последнее изменение</span>
+        <span class="mini-card__value" id="lastChangeTime">Изменений ещё не было</span>
+        <span class="mini-card__hint" id="lastChangeHint">Всего операций: 0</span>
+      </div>
+
+      <div class="pop-wrap">
+        <button class="user" id="profileBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="user__avatar">АК</span>
+          <span class="user__info">
+            <span class="user__name">Алина Ким</span>
+            <span class="user__role">Менеджер по закупкам</span>
+          </span>
+          <span class="user__chevron">⌄</span>
+        </button>
+        <div class="popover popover--up" id="profilePopover" hidden>
+          <button class="popover__btn" id="menuTheme"><span>Тема оформления</span><b id="menuThemeVal">Авто</b></button>
+          <div class="popover__color">
+            <span class="popover__color-label">Цвет акцента</span>
+            <div class="swatches" id="accentSwatches">
+              <button type="button" class="swatch is-active" data-color="#22C55E" style="background:#22C55E" title="Зелёный (по умолчанию)"></button>
+              <button type="button" class="swatch" data-color="#2563EB" style="background:#2563EB" title="Синий"></button>
+              <button type="button" class="swatch" data-color="#7C3AED" style="background:#7C3AED" title="Фиолетовый"></button>
+              <button type="button" class="swatch" data-color="#DB2777" style="background:#DB2777" title="Розовый"></button>
+              <button type="button" class="swatch" data-color="#EA580C" style="background:#EA580C" title="Оранжевый"></button>
+              <button type="button" class="swatch" data-color="#0D9488" style="background:#0D9488" title="Бирюзовый"></button>
+              <label class="swatch swatch--custom" title="Свой цвет">
+                🎨<input type="color" id="accentCustom" value="#22C55E" aria-label="Свой цвет акцента">
+              </label>
+            </div>
+          </div>
+          <button class="popover__btn" id="menuReset"><span>Сбросить фильтры</span></button>
+          <button class="popover__btn" id="menuDemo"><span>Вернуть демо-данные</span></button>
+          <button class="popover__btn" id="menuHelp"><span>Горячие клавиши</span><b>?</b></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== ПРАВАЯ ЧАСТЬ ==================== -->
+  <div class="main">
+    <div class="content">
+
+      <!-- ==================== ВИД: СКЛАД ==================== -->
+      <section class="view is-active" id="view-stock">
+
+        <div class="crumbs" id="crumbs">Закупки / Склад</div>
+
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Склад</h1>
+            <p class="page-sub" id="stockSub">10 позиций · данные обновлены сегодня</p>
+          </div>
+          <div class="page-actions">
+            <div class="pop-wrap">
+              <button class="icon-btn" id="bellBtn" aria-haspopup="true" aria-expanded="false" title="Требуют внимания">
+                🔔<span class="icon-btn__dot" id="bellCount" hidden>0</span>
+              </button>
+              <div class="popover popover--bell" id="bellPopover" hidden>
+                <div class="popover__head">Требуют внимания</div>
+                <ul class="popover__list" id="bellList"></ul>
+              </div>
+            </div>
+            <button class="icon-btn" id="themeBtn" title="Тема: авто">🌗</button>
+            <button class="btn" id="stocktakeBtn">📋 Инвентаризация</button>
+            <button class="btn" id="exportBtn">⬇ Экспорт</button>
+            <button class="btn btn--primary" id="addBtn">+ Новая позиция</button>
+          </div>
+        </header>
+
+        <!-- ---------- Карточки-показатели ---------- -->
+        <div class="cards">
+          <button class="card" data-card-status="all">
+            <span class="card__body">
+              <span class="card__label">Стоимость запасов</span>
+              <span class="card__value" id="statSum">0 ₽</span>
+              <span class="card__hint" id="statTrend">—</span>
+            </span>
+            <span class="card__icon card__icon--green">💰</span>
+          </button>
+
+          <button class="card" data-card-status="reorder">
+            <span class="card__body">
+              <span class="card__label">Требуют дозаказа</span>
+              <span class="card__value"><span id="statReorder">0</span> <span class="card__of">из <span id="statTotal">0</span></span></span>
+              <span class="card__hint" id="statReorderHint">—</span>
+            </span>
+            <span class="card__icon card__icon--orange">📋</span>
+          </button>
+
+          <button class="card" data-card-status="none">
+            <span class="card__body">
+              <span class="card__label">Закупки за месяц</span>
+              <span class="card__value" id="statBuyMonth">0 ₽</span>
+              <span class="card__hint" id="statBuyHint">приёмок на складе</span>
+            </span>
+            <span class="card__icon card__icon--blue">🛒</span>
+          </button>
+
+          <button class="card" data-card-status="none">
+            <span class="card__body">
+              <span class="card__label">Списания за месяц</span>
+              <span class="card__value" id="statOutMonth">0 ₽</span>
+              <span class="card__hint" id="statOutHint">списаний со склада</span>
+            </span>
+            <span class="card__icon card__icon--red">🗑</span>
+          </button>
+        </div>
+
+        <!-- ---------- Панель фильтров ---------- -->
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Фильтр по статусу">
+            <button class="seg__btn is-active" data-status="all">Все <b id="segAll">0</b></button>
+            <button class="seg__btn seg__btn--warn" data-status="warn">Заканчивается <b id="segWarn">0</b></button>
+            <button class="seg__btn seg__btn--danger" data-status="danger">Критично <b id="segDanger">0</b></button>
+          </div>
+
+          <label class="search">
+            <span class="search__icon">🔍</span>
+            <input type="search" id="search" placeholder="Поиск по позиции или поставщику…" autocomplete="off">
+            <kbd class="search__kbd">/</kbd>
+          </label>
+
+          <select class="select" id="supplierFilter" aria-label="Фильтр по поставщику">
+            <option value="all">Все поставщики</option>
+          </select>
+
+          <select class="select" id="groupFilter" aria-label="Фильтр по категории">
+            <option value="all">Все категории</option>
+            <option value="ingredients">Ингредиенты и продукты</option>
+            <option value="semi">Полуфабрикаты</option>
+          </select>
+
+          <label class="sort-pick">
+            <span>Сортировка:</span>
+            <select class="select" id="sortSelect" aria-label="Сортировка"></select>
+          </label>
+
+          <button class="btn btn--ghost" id="resetBtn" title="Сбросить фильтры">Сбросить</button>
+        </div>
+
+        <!-- ---------- Панель массовых действий ---------- -->
+        <div class="bulkbar" id="bulkbar" hidden>
+          <span class="bulkbar__info">Выделено: <b id="bulkCount">0</b> · <b id="bulkSum">0 ₽</b></span>
+          <button class="btn btn--sm" id="bulkExport">Экспорт выделенных</button>
+          <button class="btn btn--sm" id="bulkGroup">Перенести в категорию…</button>
+          <button class="btn btn--sm btn--danger" id="bulkDelete">Удалить</button>
+          <button class="btn btn--sm" id="bulkClear">Снять выделение</button>
+        </div>
+
+        <!-- ==================== ТАБЛИЦА СКЛАДА ==================== -->
+        <div class="table-wrap">
+          <table class="warehouse" id="warehouse">
+            <caption class="visually-hidden">
+              Остатки на складе по категориям: ингредиенты и полуфабрикаты собственного производства
+            </caption>
+
+            <thead>
+              <tr>
+                <th scope="col" class="col-check"><input type="checkbox" id="selectAll" aria-label="Выбрать все позиции"></th>
+                <th scope="col" class="col-name"><button class="th-btn" data-sort="text" data-col="0">Позиция<span class="th-arrow"></span></button></th>
+                <th scope="col" class="col-num"><button class="th-btn" data-sort="num" data-col="1">Остаток<span class="th-arrow"></span></button></th>
+                <th scope="col" class="col-num"><button class="th-btn" data-sort="num" data-col="2">Хватит на<span class="th-arrow"></span></button></th>
+                <th scope="col" class="col-num"><button class="th-btn" data-sort="num" data-col="3">Расход / мес<span class="th-arrow"></span></button></th>
+                <th scope="col" class="col-num"><button class="th-btn" data-sort="num" data-col="4">Дозаказать<span class="th-arrow"></span></button></th>
+                <th scope="col" class="col-num"><button class="th-btn" data-sort="num" data-col="5">Цена<span class="th-arrow"></span></button></th>
+                <th scope="col" class="col-num"><button class="th-btn" data-sort="num" data-col="6">На складе<span class="th-arrow"></span></button></th>
+                <th scope="col" class="col-status"><button class="th-btn" data-sort="num" data-col="7">Статус<span class="th-arrow"></span></button></th>
+                <th scope="col" class="col-actions"><span class="visually-hidden">Действия</span></th>
+              </tr>
+            </thead>
+
+            <tbody id="tbody"></tbody>
+
+            <tfoot>
+              <tr>
+                <td colspan="2">Итого по всем отфильтрованным строкам</td>
+                <td colspan="4"></td>
+                <td></td>
+                <td class="num num--strong" id="footSum">0 ₽</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <p class="empty" id="emptyState" hidden>По этому фильтру ничего не найдено. Попробуйте изменить условия поиска.</p>
+        </div>
+
+        <div class="table-note">
+          <span>Показано <b id="shownCount">0</b> из <b id="matchedCount">0</b> позиций (всего в базе — <b id="totalCount">0</b>).</span>
+          <span class="legend">
+            <span class="status-dot status-dot--danger"></span>критично
+            <span class="status-dot status-dot--warn"></span>заканчивается
+            <span class="status-dot status-dot--ok"></span>в норме
+          </span>
+        </div>
+
+        <nav class="pager" id="pager" aria-label="Страницы таблицы">
+          <button class="btn btn--sm" id="pagerPrev">← Назад</button>
+          <span class="pager__pages" id="pagerPages"></span>
+          <button class="btn btn--sm" id="pagerNext">Вперёд →</button>
+        </nav>
+      </section>
+
+      <!-- ==================== ВИД: ЗАКУПКИ ==================== -->
+      <section class="view" id="view-purchase">
+        <div class="crumbs">Закупки / Заявка на дозаказ</div>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Закупки</h1>
+            <p class="page-sub">Заявка собрана автоматически из позиций, где нужен дозаказ</p>
+          </div>
+        </header>
+        <div class="panel">
+          <div class="panel__body" id="purchaseBody"></div>
+          <div class="panel__foot">
+            <span class="total">Сумма заявки: <b id="purchaseTotal">0 ₽</b></span>
+            <button class="btn" id="purchaseAll">Снять все</button>
+            <button class="btn" id="purchaseReceive">Оприходовать отмеченные</button>
+            <button class="btn btn--primary" id="purchaseExport">Скачать заявку CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ВИД: ПОСТАВЩИКИ ==================== -->
+      <section class="view" id="view-suppliers">
+        <div class="crumbs">Закупки / Поставщики</div>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Поставщики</h1>
+            <p class="page-sub">Сводка по каждому контрагенту. Клик по карточке — фильтр на складе</p>
+          </div>
+        </header>
+        <div class="panel"><div class="panel__body" id="suppliersBody"></div></div>
+      </section>
+
+      <!-- ==================== ВИД: АНАЛИТИКА ==================== -->
+      <section class="view" id="view-analytics">
+        <div class="crumbs">Аналитика / Запасы</div>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Аналитика запасов</h1>
+            <p class="page-sub">Все числа считаются из таблицы склада в реальном времени</p>
+          </div>
+        </header>
+        <div class="panel"><div class="panel__body" id="analyticsBody"></div></div>
+      </section>
+
+      <!-- ==================== ВИД: ИСТОРИЯ ==================== -->
+      <section class="view" id="view-history">
+        <div class="crumbs">Аналитика / История</div>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">История операций</h1>
+            <p class="page-sub">Приёмка, списание, инвентаризация — с временем и деталями</p>
+          </div>
+        </header>
+        <div class="panel">
+          <div class="panel__body" id="historyBody"></div>
+          <div class="panel__foot">
+            <span class="total">Записей: <b id="historyTotal">0</b></span>
+            <button class="btn" id="historyExport">Экспорт CSV</button>
+            <button class="btn" id="historyClear">Очистить журнал</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ДИАЛОГИ ==================== -->
+
+<dialog class="modal" id="dlgItem">
+  <form method="dialog" class="modal__form" id="itemForm">
+    <h3 class="modal__title" id="itemTitle">Новая позиция</h3>
+    <div class="field-grid">
+      <label class="field field--wide"><span>Название</span>
+        <input name="name" required maxlength="60" placeholder="Например: Пармезан 24 мес"></label>
+      <label class="field"><span>Поставщик</span>
+        <input name="supplier" required maxlength="40" placeholder="ООО «Латте Арт»"></label>
+      <label class="field"><span>Категория</span>
+        <select name="group">
+          <option value="ingredients">Ингредиенты и продукты</option>
+          <option value="semi">Полуфабрикаты</option>
+        </select></label>
+      <label class="field"><span>Фасовка (подпись)</span>
+        <input name="pack" maxlength="30" placeholder="банка 3 кг"></label>
+      <label class="field"><span>Единица</span>
+        <input name="unit" required maxlength="8" placeholder="кг"></label>
+      <label class="field"><span>Остаток</span>
+        <input name="stock" type="number" step="0.1" min="0" max="1000000" required value="0"></label>
+      <label class="field"><span>Расход в месяц</span>
+        <input name="usage" type="number" step="0.1" min="0" max="1000000" required value="0"></label>
+      <label class="field"><span>Дозаказать</span>
+        <input name="reorder" type="number" step="0.1" min="0" max="1000000" required value="0"></label>
+      <label class="field"><span>Цена за единицу, ₽</span>
+        <input name="price" type="number" step="1" min="0" max="10000000" required value="0"></label>
+    </div>
+    <p class="modal__hint" id="itemPreview">«Хватит на» и «Статус» посчитаются автоматически.</p>
+    <p class="modal__error" id="itemError" hidden></p>
+    <div class="modal__actions">
+      <button type="button" class="btn" data-close>Отмена</button>
+      <button type="submit" class="btn btn--primary" id="itemSubmit">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal modal--sm" id="dlgMove">
+  <form method="dialog" class="modal__form" id="moveForm">
+    <h3 class="modal__title" id="moveTitle">Приёмка</h3>
+    <p class="modal__sub" id="moveSub"></p>
+    <label class="field"><span id="moveLabel">Количество</span>
+      <input name="qty" type="number" step="0.1" min="0.1" max="1000000" required autocomplete="off"></label>
+    <label class="field"><span>Комментарий (необязательно)</span>
+      <input name="note" maxlength="60" placeholder="Накладная №…"></label>
+    <p class="modal__hint" id="movePreview"></p>
+    <p class="modal__error" id="moveError" hidden></p>
+    <div class="modal__actions">
+      <button type="button" class="btn" data-close>Отмена</button>
+      <button type="submit" class="btn btn--primary" id="moveSubmit">Провести</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal modal--sm" id="dlgConfirm">
+  <form method="dialog" class="modal__form">
+    <h3 class="modal__title" id="confirmTitle">Подтвердите действие</h3>
+    <p class="modal__sub" id="confirmText"></p>
+    <div class="modal__actions">
+      <button type="button" class="btn" data-close>Отмена</button>
+      <button type="button" class="btn btn--danger" id="confirmOk">Удалить</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal modal--sm" id="dlgGroup">
+  <form method="dialog" class="modal__form" id="groupForm">
+    <h3 class="modal__title">Перенести в категорию</h3>
+    <p class="modal__sub" id="groupSub"></p>
+    <label class="field"><span>Категория</span>
+      <select name="group">
+        <option value="ingredients">Ингредиенты и продукты</option>
+        <option value="semi">Полуфабрикаты собственного производства</option>
+      </select></label>
+    <div class="modal__actions">
+      <button type="button" class="btn" data-close>Отмена</button>
+      <button type="submit" class="btn btn--primary">Перенести</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="dlgStocktake">
+  <form method="dialog" class="modal__form" id="stocktakeForm">
+    <h3 class="modal__title">Инвентаризация</h3>
+    <p class="modal__sub">Впишите фактический остаток по каждой позиции. Расхождения будут проведены как корректировка склада.</p>
+    <div class="stocktake-list" id="stocktakeList"></div>
+    <p class="modal__hint" id="stocktakePreview">Изменений пока нет.</p>
+    <div class="modal__actions">
+      <button type="button" class="btn" data-close>Отмена</button>
+      <button type="submit" class="btn btn--primary" id="stocktakeSubmit">Провести инвентаризацию</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal modal--sm" id="dlgHelp">
+  <form method="dialog" class="modal__form">
+    <h3 class="modal__title">Горячие клавиши</h3>
+    <ul class="keys">
+      <li><kbd>/</kbd><span>Перейти к поиску</span></li>
+      <li><kbd>N</kbd><span>Новая позиция</span></li>
+      <li><kbd>T</kbd><span>Сменить тему</span></li>
+      <li><kbd>1</kbd>…<kbd>5</kbd><span>Переключить раздел</span></li>
+      <li><kbd>Ctrl</kbd>+<kbd>Z</kbd><span>Отменить последнее действие</span></li>
+      <li><kbd>Esc</kbd><span>Закрыть окно / очистить поиск</span></li>
+      <li><kbd>?</kbd><span>Эта справка</span></li>
+    </ul>
+    <div class="modal__actions">
+      <button type="button" class="btn btn--primary" data-close>Понятно</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden>
+  <span id="toastText"></span>
+  <button class="toast__btn" id="toastAction" hidden>Отменить</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
