@@ -505,9 +505,48 @@ th[aria-sort="descending"] .th-arrow::before { content: "▼"; }
 .warehouse tbody tr:not(.group-row):hover { background: var(--hover); }
 .warehouse tbody tr.is-selected { background: var(--sel); }
 
-.cell-name { min-width: 250px; }
+.cell-name { min-width: 250px; display: flex; align-items: center; gap: 11px; }
+.cell-name__text { min-width: 0; }
 .item { display: block; font-weight: 600; }
 .item__meta { display: block; margin-top: 2px; font-size: 12px; color: var(--text-mute); }
+
+/* ---------- Значок позиции ----------
+   Цвет плитки задаёт переменная --ic, своя на каждую категорию (см. .thumb--*).
+   Фон и рамка считаются из неё через color-mix, поэтому тема ни при чём. */
+.thumb {
+  flex: none;
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  color: var(--ic);
+  background: color-mix(in srgb, var(--ic) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ic) 24%, transparent);
+}
+.thumb svg {
+  width: 19px; height: 19px;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+[data-theme="dark"] .thumb { background: color-mix(in srgb, var(--ic) 20%, transparent); }
+
+.thumb--cheese  { --ic: #E0A32E; }
+.thumb--dairy   { --ic: #4D93F0; }
+.thumb--fish    { --ic: #2FA8D8; }
+.thumb--meat    { --ic: #E05B5B; }
+.thumb--egg     { --ic: #E8B93A; }
+.thumb--dough   { --ic: #E8873A; }
+.thumb--pasta   { --ic: #D9A03C; }
+.thumb--sauce   { --ic: #DB6A3C; }
+.thumb--soup    { --ic: #2FA88F; }
+.thumb--drink   { --ic: #7B7EEA; }
+.thumb--oil     { --ic: #8CB63C; }
+.thumb--spice   { --ic: #B071E0; }
+.thumb--greens  { --ic: #46B75E; }
+.thumb--veggie  { --ic: #E0574B; }
+.thumb--fruit   { --ic: #E0629A; }
+.thumb--grain   { --ic: #C79A55; }
+.thumb--dessert { --ic: #D46FC4; }
+.thumb--box     { --ic: #8A9A92; }
 
 /* Числовые колонки */
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
